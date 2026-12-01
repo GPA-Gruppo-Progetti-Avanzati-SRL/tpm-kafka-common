@@ -104,7 +104,7 @@ type ConfigTopic struct {
 
 func ErrorPolicyForError(err error, policies []util.OnCategoryErrorPolicy) string {
 	if tprodErr, ok := errors.AsType[util.TpmError](err); ok {
-		p, _ := tprodErr.Policy(policies, OnErrorExit)
+		p, _ := tprodErr.ErrorPolicy(policies, OnErrorExit)
 		return p
 	}
 

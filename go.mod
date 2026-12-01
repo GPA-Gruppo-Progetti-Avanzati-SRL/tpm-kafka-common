@@ -3,7 +3,7 @@ module github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-kafka-common
 go 1.26.5
 
 require (
-	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common v0.2.1
+	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common v0.2.4
 	github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-http-archive v0.1.28
 	github.com/confluentinc/confluent-kafka-go/v2 v2.15.0
 	github.com/opentracing/opentracing-go v1.2.0
