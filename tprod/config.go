@@ -3,18 +3,15 @@ package tprod
 import (
 	"errors"
 	"fmt"
+	"strings"
+	"time"
+
 	"github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common/util"
 	"github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common/util/promutil"
 	"github.com/rs/zerolog/log"
-	"strings"
-	"time"
 )
 
 const (
-	OnErrorLevelFatal  = "fatal"
-	OnErrorLevelSystem = "system"
-	OnErrorLevelError  = "error"
-
 	OnErrorExit       = "exit"
 	OnErrorDeadLetter = "dead-letter"
 
@@ -51,10 +48,12 @@ type TracingCfg struct {
 	SpanName string `yaml:"span-name" mapstructure:"span-name" json:"span-name"`
 }
 
+/*
 type OnErrorPolicy struct {
 	ErrLevel string `yaml:"level,omitempty" mapstructure:"level,omitempty" json:"level,omitempty"`
 	Policy   string `yaml:"policy,omitempty" mapstructure:"policy,omitempty" json:"policy,omitempty"`
 }
+*/
 
 type TransformerProducerConfig struct {
 	Name                    string                           `yaml:"name" mapstructure:"name" json:"name"`
@@ -62,7 +61,7 @@ type TransformerProducerConfig struct {
 	KafkaQueueBufferSize    int                              `yaml:"mp-buffer-size,omitempty" mapstructure:"mp-buffer-size,omitempty" json:"mp-buffer-size,omitempty"`
 	TickInterval            time.Duration                    `yaml:"tick-interval,omitempty" mapstructure:"tick-interval,omitempty" json:"tick-interval,omitempty"`
 	OnError                 string                           `yaml:"on-error,omitempty" mapstructure:"on-error,omitempty" json:"on-error,omitempty"` // Possible values: dead-letter, exit
-	OnErrors                []OnErrorPolicy                  `yaml:"on-errors,omitempty" mapstructure:"on-errors,omitempty" json:"on-errors,omitempty"`
+	OnErrors                []util.OnCategoryErrorPolicy     `yaml:"on-errors,omitempty" mapstructure:"on-errors,omitempty" json:"on-errors,omitempty"`
 	OnEof                   string                           `yaml:"on-eof,omitempty" mapstructure:"on-eof,omitempty" json:"on-eof,omitempty"` // Possible values: exit
 	EofAfterN               int                              `yaml:"eof-after-n,omitempty" mapstructure:"eof-after-n,omitempty" json:"eof-after-n,omitempty"`
 	RefMetrics              *promutil.MetricsConfigReference `yaml:"ref-metrics"  mapstructure:"ref-metrics"  json:"ref-metrics"`
@@ -103,6 +102,16 @@ type ConfigTopic struct {
 	MuteOn         bool      `yaml:"mute-on,omitempty" mapstructure:"mute-on,omitempty" json:"mute-on,omitempty"`
 }
 
+func ErrorPolicyForError(err error, policies []util.OnCategoryErrorPolicy) string {
+	if tprodErr, ok := errors.AsType[util.TpmError](err); ok {
+		p, _ := tprodErr.Policy(policies, OnErrorExit)
+		return p
+	}
+
+	return OnErrorExit
+}
+
+/*
 func ErrorPolicyForError(err error, onErrors []OnErrorPolicy) string {
 
 	level := OnErrorLevelFatal
@@ -128,6 +137,7 @@ func ErrorPolicyForError(err error, onErrors []OnErrorPolicy) string {
 
 	return OnErrorDeadLetter
 }
+*/
 
 func (cfg *TransformerProducerConfig) CountDistinctProducerBrokers() []string {
 

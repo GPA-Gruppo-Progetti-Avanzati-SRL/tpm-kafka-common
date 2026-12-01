@@ -1,6 +1,13 @@
 package echo_test
 
 import (
+	"io"
+	"os"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common/util"
 	"github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-common/util/promutil"
 	"github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-kafka-common/kafkalks"
 	"github.com/GPA-Gruppo-Progetti-Avanzati-SRL/tpm-kafka-common/tprod"
@@ -11,11 +18,6 @@ import (
 	"github.com/stretchr/testify/require"
 	jaegercfg "github.com/uber/jaeger-client-go/config"
 	"github.com/uber/jaeger-lib/metrics"
-	"io"
-	"os"
-	"sync"
-	"testing"
-	"time"
 )
 
 var cfg kafkalks.Config
@@ -136,9 +138,9 @@ func TestMain(m *testing.M) {
 			Name:         "tp-echo",
 			WorkMode:     tprod.WorkModeBatch,
 			TickInterval: time.Millisecond * 400,
-			OnErrors: []tprod.OnErrorPolicy{
-				{tprod.OnErrorLevelFatal, tprod.OnErrorDeadLetter},
-				{tprod.OnErrorLevelError, tprod.OnErrorDeadLetter},
+			OnErrors: []util.OnCategoryErrorPolicy{
+				{util.ErrorCategoryFatal, tprod.OnErrorDeadLetter},
+				{util.ErrorCategoryError, tprod.OnErrorDeadLetter},
 			},
 			OnEof:     "", // tprod.OnEofExit,
 			EofAfterN: 0,

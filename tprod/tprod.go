@@ -40,12 +40,15 @@ type TransformerProducer interface {
 	Name() string
 }
 
+/*
 type TransformerProducerError struct {
 	Level string
 	Err   error
 }
 
+
 func (e *TransformerProducerError) Error() string { return e.Level + ": " + e.Err.Error() }
+*/
 
 type transformerProducerImpl struct {
 	cfg          *TransformerProducerConfig

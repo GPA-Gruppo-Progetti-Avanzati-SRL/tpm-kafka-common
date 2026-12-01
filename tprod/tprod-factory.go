@@ -22,10 +22,10 @@ func NewTransformerProducer(cfg *TransformerProducerConfig, wg *sync.WaitGroup, 
 		log.Warn().Msg(semLogContext + " - Deprecated OnError property set")
 		if len(cfg.OnErrors) == 0 {
 			log.Info().Msg(semLogContext + " - adapting to OnErrors")
-			cfg.OnErrors = []OnErrorPolicy{
-				{ErrLevel: OnErrorLevelSystem, Policy: cfg.OnError},
-				{ErrLevel: OnErrorLevelFatal, Policy: cfg.OnError},
-				{ErrLevel: OnErrorLevelError, Policy: cfg.OnError},
+			cfg.OnErrors = []util.OnCategoryErrorPolicy{
+				{Category: util.ErrorCategorySystem, Policy: cfg.OnError},
+				{Category: util.ErrorCategoryFatal, Policy: cfg.OnError},
+				{Category: util.ErrorCategoryError, Policy: cfg.OnError},
 			}
 		} else {
 			log.Info().Msg(semLogContext + " - OnErrors has been set, dropping OnError property")
