@@ -105,6 +105,12 @@ type ConfigTopic struct {
 func ErrorPolicyForError(err error, policies []util.OnCategoryErrorPolicy) string {
 	const semLogContext = "tprod::error-policy-for-error"
 
+	if err == nil {
+		err = errors.New("error passed is nil")
+		log.Error().Err(err).Msg(semLogContext)
+		return OnErrorExit
+	}
+
 	if tpmErr, ok := errors.AsType[util.TpmError](err); ok {
 		p, _ := tpmErr.ErrorPolicy(policies, OnErrorExit)
 		log.Trace().Str("category", tpmErr.GetCategory()).Str("policy", p).Msg(semLogContext)

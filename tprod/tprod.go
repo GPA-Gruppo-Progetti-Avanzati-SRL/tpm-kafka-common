@@ -484,7 +484,7 @@ func (tp *transformerProducerImpl) processMessage(e *kafka.Message) (BAMData, er
 	sysMetricInfo.AddBAMData(bamData)
 	if procErr != nil {
 		kafkautil.LogKafkaError(procErr).Str(semLogTransformerProducerId, tp.cfg.Name).Msg(semLogContext + " error processing message")
-		switch ErrorPolicyForError(err, tp.cfg.OnErrors) {
+		switch ErrorPolicyForError(procErr, tp.cfg.OnErrors) {
 		case OnErrorDeadLetter:
 			// Try to figure out if the process returned a message to be put in dlt. If not, proceed with the original one.
 			var dltMsg Message
